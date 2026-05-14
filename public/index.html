@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Яндекс.Диск Менеджер</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        .file-list {
+            list-style: none;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.2s;
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-item:hover {
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-icon {
+            font-size: 24px;
+        }
+
+        .file-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .file-size {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+
+        .btn-danger {
+            background: #fc5c65;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #eb3b5a;
+        }
+
+        .btn-info {
+            background: #45aaf2;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #2d98da;
+        }
+
+        .upload-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .upload-form input[type="file"] {
+            padding: 10px;
+            border: 2px dashed #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .upload-form input[type="file"]:hover {
+            border-color: #667eea;
+        }
+
+        .create-folder-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .create-folder-form input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .create-folder-form input[type="text"]:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .success {
+            background: #efe;
+            color: #3c3;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .breadcrumb {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .breadcrumb-item {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .breadcrumb-item:hover {
+            text-decoration: underline;
+        }
+
+        .breadcrumb-item.active {
+            color: #333;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📂 Яндекс.Диск Менеджер</h1>
+            <p>Управляйте файлами на вашем Яндекс.Диске</p>
+        </div>
+
+        <div class="card">
+            <h2>📤 Загрузить файл</h2>
+            <form id="uploadForm" class="upload-form">
+                <input type="file" name="file" id="fileInput" required>
+                <button type="submit" class="btn btn-primary">Загрузить на Диск</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>📁 Создать папку</h2>
+            <form id="createFolderForm" class="create-folder-form">
+                <input type="text" name="folderName" placeholder="Название папки" required>
+                <button type="submit" class="btn btn-info">Создать</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>📋 Файлы и папки</h2>
+            <div class="breadcrumb" id="breadcrumb"></div>
+            <div id="messageContainer"></div>
+            <ul class="file-list" id="fileList">
+                <div class="loading">Загрузка...</div>
+            </ul>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="index.js"></script>
+    <!--script>
+        const API_URL = '/api';
+        let currentPath = '/';
+
+        // Загрузка файлов при старте
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFiles(currentPath);
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Загрузка файла
+            document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                
+                try {
+                    showMessage('Загрузка файла...', 'info');
+                    const response = await fetch(`${API_URL}/files/upload`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        showMessage(result.message, 'success');
+                        e.target.reset();
+                        loadFiles(currentPath);
+                    } else {
+                        showMessage(result.error, 'error');
+                    }
+                } catch (error) {
+                    showMessage('Ошибка при загрузке файла', 'error');
+                }
+            });
+
+            // Создание папки
+            document.getElementById('createFolderForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const folderName = e.target.querySelector('input').value;
+                const fullPath = currentPath === '/' ? `/${folderName}` : `${currentPath}/${folderName}`;
+                
+                try {
+                    const response = await fetch(`${API_URL}/files/folder`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ path: fullPath })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        showMessage(result.message, 'success');
+                        e.target.reset();
+                        loadFiles(currentPath);
+                    } else {
+                        showMessage(result.error, 'error');
+                    }
+                } catch (error) {
+                    showMessage('Ошибка при создании папки', 'error');
+                }
+            });
+        }
+
+        async function loadFiles(path) {
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '<div class="loading">Загрузка...</div>';
+            
+            try {
+                const response = await fetch(`${API_URL}/files?path=${encodeURIComponent(path)}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    updateBreadcrumb(path);
+                    renderFiles(result.data);
+                } else {
+                    fileList.innerHTML = `<div class="error">${result.error}</div>`;
+                }
+            } catch (error) {
+                fileList.innerHTML = '<div class="error">Ошибка при загрузке файлов</div>';
+            }
+        }
+
+        function renderFiles(files) {
+            const fileList = document.getElementById('fileList');
+            
+            if (!files || files.length === 0) {
+                fileList.innerHTML = '<div class="empty-state">📭 Папка пуста</div>';
+                return;
+            }
+            
+            fileList.innerHTML = files.map(file => `
+                <li class="file-item">
+                    <div class="file-info">
+                        <span class="file-icon">${file.type === 'dir' ? '📁' : '📄'}</span>
+                        <div>
+                            <div class="file-name" style="cursor: ${file.type === 'dir' ? 'pointer' : 'default'}"
+                                 onclick="${file.type === 'dir' ? `loadFiles('${file.path}')` : ''}"
+                                 title="${file.type === 'dir' ? 'Открыть папку' : ''}">
+                                ${file.name}
+                            </div>
+                            <div class="file-size">${formatFileSize(file.size)}</div>
+                        </div>
+                    </div>
+                    <div class="file-actions">
+                        ${file.type === 'file' ? `<button class="btn btn-info" onclick="downloadFile('${file.path}')">Скачать</button>` : ''}
+                        <button class="btn btn-danger" onclick="deleteFile('${file.path}')">Удалить</button>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        function updateBreadcrumb(path) {
+            const breadcrumb = document.getElementById('breadcrumb');
+            const parts = path.split('/').filter(p => p);
+            
+            let html = '<span class="breadcrumb-item" onclick="loadFiles(\'/\')">🏠 Корень</span>';
+            let currentPath = '';
+            
+            parts.forEach((part, index) => {
+                currentPath += '/' + part;
+                html += `
+                    <span> / </span>
+                    <span class="breadcrumb-item ${index === parts.length - 1 ? 'active' : ''}" 
+                          onclick="loadFiles('${currentPath}')">
+                        ${part}
+                    </span>
+                `;
+            });
+            
+            breadcrumb.innerHTML = html;
+        }
+
+        async function downloadFile(filePath) {
+            try {
+                showMessage('Скачивание файла...', 'info');
+                const response = await fetch(`${API_URL}/files/download?path=${encodeURIComponent(filePath)}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Создаем blob и скачиваем
+                    const blob = new Blob([result.data], { type: 'text/plain' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filePath.split('/').pop();
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    showMessage('Файл успешно скачан', 'success');
+                } else {
+                    showMessage(result.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка при скачивании файла', 'error');
+            }
+        }
+
+        async function deleteFile(filePath) {
+            if (!confirm(`Вы уверены, что хотите удалить "${filePath}"?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/files/delete?path=${encodeURIComponent(filePath)}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    loadFiles(currentPath);
+                } else {
+                    showMessage(result.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка при удалении файла', 'error');
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes || bytes === 0) return '';
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(1024));
+            return (bytes / Math.pow(1024, i)).toFixed(2) + ' ' + sizes[i];
+        }
+
+        function showMessage(message, type) {
+            const container = document.getElementById('messageContainer');
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : '';
+            
+            container.innerHTML = `<div class="${className}">${message}</div>`;
+            
+            // Автоматически скрываем через 3 секунды
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 3000);
+        }
+    </script-->
+</body>
+</html>
